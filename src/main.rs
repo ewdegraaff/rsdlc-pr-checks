@@ -20,12 +20,14 @@ fn count(data: &[u8]) -> Counts {
 }
 
 fn usage() -> &'static str {
-    "usage: tally [--json] [--version] [--help] [FILE...]\n\
-     Reads stdin when no FILE is given. Prints lines, words and bytes."
+    "usage: tally [--json] [--chars] [--version] [--help] [FILE...]\n\
+     Reads stdin when no FILE is given. Prints lines, words and bytes;\n\
+     --chars adds the character count after the bytes."
 }
 
 fn main() -> ExitCode {
     let mut json = false;
+    let mut chars = false;
     let mut files: Vec<String> = Vec::new();
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -38,6 +40,7 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "--json" => json = true,
+            "--chars" => chars = true,
             a if a.starts_with("--") => {
                 eprintln!("tally: unknown option {a}");
                 return ExitCode::from(2);
@@ -73,6 +76,9 @@ fn main() -> ExitCode {
                 "{{\"file\":\"{}\",\"lines\":{},\"words\":{},\"bytes\":{}}}",
                 name, c.lines, c.words, c.bytes
             );
+        } else if chars {
+            let n = String::from_utf8_lossy(data).chars().count();
+            println!("{} {} {} {} {}", c.lines, c.words, c.bytes, n, name);
         } else {
             println!("{} {} {} {}", c.lines, c.words, c.bytes, name);
         }

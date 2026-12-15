@@ -7,6 +7,7 @@ Counts lines, words and bytes, like a small `wc`.
 | Flag | What it does |
 |---|---|
 | `--json` | One JSON object per input instead of the plain columns |
+| `--chars` | Adds the character count (Unicode code points) after the bytes in the plain columns |
 | `--version` | Prints the version line and exits |
 | `--help` | Prints the flags and exits |
 
