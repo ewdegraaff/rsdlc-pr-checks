@@ -20,14 +20,16 @@ fn count(data: &[u8]) -> Counts {
 }
 
 fn usage() -> &'static str {
-    "usage: tally [--json] [--chars] [--version] [--help] [FILE...]\n\
+    "usage: tally [--json] [--chars] [--longest] [--version] [--help] [FILE...]\n\
      Reads stdin when no FILE is given. Prints lines, words and bytes;\n\
-     --chars adds the character count after the bytes."
+     --chars adds the character count after the bytes;\n\
+     --longest adds the longest line's length in characters before the name."
 }
 
 fn main() -> ExitCode {
     let mut json = false;
     let mut chars = false;
+    let mut longest = false;
     let mut files: Vec<String> = Vec::new();
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -41,6 +43,7 @@ fn main() -> ExitCode {
             }
             "--json" => json = true,
             "--chars" => chars = true,
+            "--longest" => longest = true,
             a if a.starts_with("--") => {
                 eprintln!("tally: unknown option {a}");
                 return ExitCode::from(2);
@@ -76,11 +79,20 @@ fn main() -> ExitCode {
                 "{{\"file\":\"{}\",\"lines\":{},\"words\":{},\"bytes\":{}}}",
                 name, c.lines, c.words, c.bytes
             );
-        } else if chars {
-            let n = String::from_utf8_lossy(data).chars().count();
-            println!("{} {} {} {} {}", c.lines, c.words, c.bytes, n, name);
         } else {
-            println!("{} {} {} {}", c.lines, c.words, c.bytes, name);
+            let text = String::from_utf8_lossy(data);
+            let mut columns = vec![c.lines, c.words, c.bytes];
+            if chars {
+                columns.push(text.chars().count());
+            }
+            if longest {
+                let lengths = text.split('\n').map(|l| l.chars().count());
+                columns.push(lengths.max().unwrap_or(0));
+            }
+            for n in columns {
+                print!("{n} ");
+            }
+            println!("{name}");
         }
     }
     ExitCode::SUCCESS
